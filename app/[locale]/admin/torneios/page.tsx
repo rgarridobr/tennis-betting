@@ -9,12 +9,10 @@ import { DeleteTournamentButton } from '@/components/admin/delete-tournament-but
 import { TournamentVisibilityToggle } from '@/components/admin/tournament-visibility-toggle';
 import { TournamentYearSelect } from '@/components/admin/tournament-year-select';
 import { cn, getStatusLabelKeys } from '@/lib/utils'
-import { normalizeSurfaceKey } from '@/lib/tournament';
+import { getSeasonYears, normalizeSurfaceKey } from '@/lib/tournament';
 import { format } from 'date-fns';
 import { ptBR, enUS } from 'date-fns/locale';
 import { getLocale, getTranslations } from 'next-intl/server';
-
-const FIRST_CALENDAR_YEAR = 2026;
 
 interface Props {
   searchParams: Promise<{ year?: string; month?: string }>;
@@ -43,8 +41,7 @@ export default async function AdminTournamentsPage({ searchParams }: Props) {
     tournament,
     date: parseDate(tournament.start_date),
   }));
-  const lastYear = calendar.reduce((latest, { date }) => Math.max(latest, date.getFullYear()), currentYear);
-  const years = Array.from({ length: lastYear - FIRST_CALENDAR_YEAR + 1 }, (_, index) => FIRST_CALENDAR_YEAR + index);
+  const years = getSeasonYears(calendar.map(({ date }) => date), currentYear);
   const year = years.find((option) => String(option) === selectedYear) ?? currentYear;
   const tournamentsByMonth = new Map<number, Tournament[]>();
 

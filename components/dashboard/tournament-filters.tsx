@@ -23,9 +23,13 @@ interface TournamentFiltersProps {
     upcoming: number;
     finished: number;
   };
+  /** Seasons available in the selector; the selector is hidden when omitted. */
+  years?: number[];
+  /** Season shown when the URL has no `year` (usually the current year). */
+  defaultYear?: number;
 }
 
-export function TournamentFilters({ hideUpcoming, defaultStatus = 'active', statusCounts }: TournamentFiltersProps = {}) {
+export function TournamentFilters({ hideUpcoming, defaultStatus = 'active', statusCounts, years, defaultYear }: TournamentFiltersProps = {}) {
   const t = useTranslations('tournaments');
   const router = useRouter();
   const pathname = usePathname();
@@ -36,6 +40,7 @@ export function TournamentFilters({ hideUpcoming, defaultStatus = 'active', stat
 
   const currentStatus = searchParams.get('status') || defaultStatus;
   const currentCategory = searchParams.get('category') || 'all';
+  const currentYear = searchParams.get('year') || (defaultYear !== undefined ? String(defaultYear) : '');
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -68,7 +73,8 @@ export function TournamentFilters({ hideUpcoming, defaultStatus = 'active', stat
     });
   }
 
-  const hasActiveFilters = searchParams.has('search') || searchParams.has('status') || searchParams.has('category');
+  const hasActiveFilters =
+    searchParams.has('search') || searchParams.has('status') || searchParams.has('category') || searchParams.has('year');
 
   return (
     <div className="space-y-6 mb-12">
@@ -85,6 +91,27 @@ export function TournamentFilters({ hideUpcoming, defaultStatus = 'active', stat
             />
           </div>
         </div>
+
+        {years && years.length > 0 && (
+          <div className="w-full md:w-36 space-y-2">
+            <label id="tournament-season-label" className="text-sm font-bold text-slate-700 ml-1">{t('season')}</label>
+            <Select value={currentYear} onValueChange={(value) => handleFilterChange('year', value)}>
+              <SelectTrigger
+                aria-labelledby="tournament-season-label"
+                className="h-12 rounded-2xl border-slate-200 bg-white shadow-sm focus:ring-emerald-500 focus:border-emerald-500"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-2xl border-slate-200">
+                {years.map((year) => (
+                  <SelectItem key={year} value={String(year)}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         <div className="w-full md:w-64 space-y-2">
           <label className="text-sm font-bold text-slate-700 ml-1">{t('category')}</label>

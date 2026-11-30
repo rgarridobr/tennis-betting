@@ -295,6 +295,7 @@
     "userNoPredictionBody": "This user did not submit predictions for this tournament.",
     "searchLabel": "Search tournaments",
     "searchPlaceholder": "E.g. Roland Garros, Wimbledon...",
+    "season": "Season",
     "category": "Category",
     "allCategories": "All categories",
     "clear": "Clear",
