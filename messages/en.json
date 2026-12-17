@@ -1075,5 +1075,36 @@
     "apiStatesFailed": "Could not load states",
     "apiCitiesFailed": "Could not load cities",
     "apiInvalidState": "Invalid state"
+  },
+  "titles": {
+    "category": {
+      "GRAND_SLAM": "Grand Slam",
+      "MASTERS_1000": "Masters 1000",
+      "ATP_500": "ATP 500"
+    },
+    "slam": {
+      "AUSTRALIAN_OPEN": {
+        "name": "Australian Open",
+        "short": "AO"
+      },
+      "ROLAND_GARROS": {
+        "name": "Roland Garros",
+        "short": "RG"
+      },
+      "WIMBLEDON": {
+        "name": "Wimbledon",
+        "short": "W"
+      },
+      "US_OPEN": {
+        "name": "US Open",
+        "short": "USO"
+      }
+    },
+    "badgeLabel": "{kind} title: {tournament}, {position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place in the tournament ranking",
+    "listLabel": "{count, plural, one {# title} other {# titles}}",
+    "moreTitles": "Show {count, plural, one {# more title} other {# more titles}}",
+    "allTitles": "{count, plural, one {# title} other {# titles}}",
+    "profileTitle": "My titles",
+    "profileEmpty": "You have no titles yet. Finish near the top of a Grand Slam, Masters 1000 or ATP 500 ranking to earn your badge."
   }
 }

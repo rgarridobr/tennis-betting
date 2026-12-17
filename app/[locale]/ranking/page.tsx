@@ -16,6 +16,8 @@ import { Target, TrendingUp, Trophy } from "lucide-react";
 import { TournamentPodium } from "@/components/tournament/tournament-podium";
 import { TournamentFilter } from "@/components/pools/tournament-filter";
 import { RankMovementIndicator } from "@/components/dashboard/rank-movement-indicator";
+import { TitleBadges } from "@/components/ranking/title-badges";
+import { getTitlesForUsers } from "@/lib/titles";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -58,6 +60,9 @@ export default async function RankingPage({
       ? await getTournamentRanking(selectedTournamentId, 1000)
       : await getGlobalRanking(1000);
   }
+
+  // Selos de títulos (chave desligada → mapa vazio, a lista fica igual).
+  const titlesByUser = await getTitlesForUsers(ranking.map((r) => r.user_id));
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -209,6 +214,7 @@ export default async function RankingPage({
                               className={`font-bold text-base flex items-center gap-2 truncate ${isCurrentUser ? "text-emerald-800" : "text-slate-900"}`}
                             >
                               <span className="truncate">{entry.user_name}</span>
+                              <TitleBadges titles={titlesByUser[entry.user_id] ?? []} />
                               {isCurrentUser && (
                                 <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-0 text-[10px] uppercase font-black tracking-wider px-2 py-0.5 h-auto">
                                   {t("you")}
