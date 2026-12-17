@@ -295,6 +295,7 @@
     "userNoPredictionBody": "Este usuário não registrou palpites para este torneio.",
     "searchLabel": "Buscar torneios",
     "searchPlaceholder": "Ex: Roland Garros, Wimbledon...",
+    "season": "Temporada",
     "category": "Categoria",
     "allCategories": "Todas as categorias",
     "clear": "Limpar",
@@ -1074,5 +1075,36 @@
     "apiStatesFailed": "Erro ao carregar estados",
     "apiCitiesFailed": "Erro ao carregar cidades",
     "apiInvalidState": "Estado inválido"
+  },
+  "titles": {
+    "category": {
+      "GRAND_SLAM": "Grand Slam",
+      "MASTERS_1000": "Masters 1000",
+      "ATP_500": "ATP 500"
+    },
+    "slam": {
+      "AUSTRALIAN_OPEN": {
+        "name": "Australian Open",
+        "short": "AO"
+      },
+      "ROLAND_GARROS": {
+        "name": "Roland Garros",
+        "short": "RG"
+      },
+      "WIMBLEDON": {
+        "name": "Wimbledon",
+        "short": "W"
+      },
+      "US_OPEN": {
+        "name": "US Open",
+        "short": "USO"
+      }
+    },
+    "badgeLabel": "Título {kind}: {tournament}, {position}º lugar no ranking do torneio",
+    "listLabel": "{count, plural, one {# título} other {# títulos}}",
+    "moreTitles": "Ver mais {count, plural, one {# título} other {# títulos}}",
+    "allTitles": "{count, plural, one {# título} other {# títulos}}",
+    "profileTitle": "Meus títulos",
+    "profileEmpty": "Você ainda não tem títulos. Termine entre os primeiros do ranking de um Grand Slam, Masters 1000 ou ATP 500 para ganhar seu selo."
   }
 }

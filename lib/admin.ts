@@ -2,6 +2,7 @@ import { sql } from './db';
 import { ROUND_POINTS, getMatchPoints, getPointsConfig } from './data';
 import { getTranslations } from 'next-intl/server';
 import { sortByPtBrText } from './sorting';
+import { syncTournamentTitles, revokeTournamentTitles } from './titles';
 
 function normalizeString(str: string): string {
   return str
@@ -76,6 +77,7 @@ export async function createTournament(data: {
 
 export async function updateTournamentStatus(tournamentId: number, status: string): Promise<void> {
   await sql`UPDATE tournaments SET status = ${status}, updated_at = NOW() WHERE id = ${tournamentId}`;
+  await syncTournamentTitles(tournamentId);
 }
 
 export async function finishTournament(tournamentId: number): Promise<{
@@ -109,6 +111,9 @@ export async function finishTournament(tournamentId: number): Promise<{
       SET status = 'FINISHED', champion_id = ${final.winner_id}, runner_up_id = ${runnerUpId}, updated_at = NOW()
       WHERE id = ${tournamentId}
     `;
+
+    // Títulos nos rankings: idempotente e isolado (falhas não afetam o fechamento).
+    await syncTournamentTitles(tournamentId);
 
     return { success: true };
   } catch (error) {
@@ -171,6 +176,7 @@ export async function updateTournament(
      WHERE id = $${entries.length + 1}`,
     [...values, tournamentId],
   );
+  await syncTournamentTitles(tournamentId);
 }
 
 export async function deleteTournament(tournamentId: number): Promise<{
@@ -236,6 +242,7 @@ export async function resetTournamentToStandby(tournamentId: number): Promise<vo
     SET status = 'STANDBY', champion_id = NULL, runner_up_id = NULL, updated_at = NOW()
     WHERE id = ${tournamentId}
   `;
+  await revokeTournamentTitles(tournamentId, { dropSnapshot: true });
 }
 
 export async function randomizeFirstRound(tournamentId: number): Promise<void> {
@@ -959,6 +966,8 @@ export async function clearMatchResult(matchId: number): Promise<{
         SET status = 'IN_PROGRESS', champion_id = NULL, runner_up_id = NULL, updated_at = NOW()
         WHERE id = ${tournamentId}
       `;
+      // Torneio reaberto: os títulos saem até o novo fechamento.
+      await revokeTournamentTitles(tournamentId);
     }
 
     // Reset match result
@@ -1287,6 +1296,10 @@ export async function cancelMatchPoints(matchId: number, cancelled: boolean): Pr
     // If un-cancelling, re-calculate points.
     await recalculateMatchPoints(matchId);
   }
+
+  // Se o torneio já estiver fechado, a correção recalcula os títulos.
+  const owner = await sql`SELECT tournament_id FROM bracket_matches WHERE id = ${matchId}`;
+  if (owner[0]?.tournament_id) await syncTournamentTitles(Number(owner[0].tournament_id));
 }
 
 // ==================== USER MANAGEMENT ====================

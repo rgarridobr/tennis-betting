@@ -153,3 +153,13 @@ export function getTournamentStatus(tournament: Pick<Tournament, 'status' | 'sta
     pulseEffect,
   };
 }
+
+// --- Seasons ---
+
+export const FIRST_CALENDAR_YEAR = 2026;
+
+/** Seasons from the first calendar year up to the latest tournament year (or the current year). */
+export function getSeasonYears(startDates: (string | Date)[], currentYear = new Date().getFullYear()): number[] {
+  const lastYear = startDates.reduce<number>((latest, date) => Math.max(latest, new Date(date).getFullYear()), currentYear);
+  return Array.from({ length: lastYear - FIRST_CALENDAR_YEAR + 1 }, (_, index) => FIRST_CALENDAR_YEAR + index);
+}

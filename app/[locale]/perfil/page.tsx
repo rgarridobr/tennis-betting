@@ -9,6 +9,8 @@ import { User, Calendar, Shield } from 'lucide-react';
 import { ProfileEditForm } from '@/components/profile/profile-edit-form';
 import { ProfilePasswordForm } from '@/components/profile/profile-password-form';
 import { getTranslations } from 'next-intl/server';
+import { getUserTitles } from '@/lib/titles';
+import { ProfileTitles } from '@/components/profile/profile-titles';
 
 export default async function PerfilPage() {
   const user = await getSession();
@@ -17,10 +19,11 @@ export default async function PerfilPage() {
 
   const t = await getTranslations('profile');
 
-  const [ranking, activeTournament, clubs] = await Promise.all([
+  const [ranking, activeTournament, clubs, titles] = await Promise.all([
     getGlobalRanking(100),
     getActiveTournament(),
     getTennisClubs(),
+    getUserTitles(user.id),
   ]);
 
   // Find user position in ranking
@@ -84,6 +87,9 @@ export default async function PerfilPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* TÍTULOS (null = funcionalidade desligada, não exibe nada) */}
+        {titles && <ProfileTitles titles={titles} />}
 
         {/* SETTINGS */}
         <div className="grid md:grid-cols-2 gap-6 mt-4">

@@ -12,6 +12,7 @@ import { PageHero } from '@/components/shared/page-hero';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getTranslations } from 'next-intl/server';
+import { getSeasonYears } from '@/lib/tournament';
 
 interface PageProps {
   searchParams: Promise<{
@@ -19,6 +20,7 @@ interface PageProps {
     search?: string;
     category?: string;
     page?: string;
+    year?: string;
   }>;
 }
 
@@ -31,14 +33,19 @@ export default async function TournamentsPage({ searchParams }: PageProps) {
   const t = await getTranslations('tournaments');
   const tCommon = await getTranslations('common');
 
-  const { status, search, category, page } = await searchParams;
+  const { status, search, category, page, year: selectedYear } = await searchParams;
   const currentPage = page ? parseInt(page, 10) : 1;
 
-  const [allTournaments, activeTournament, ranking] = await Promise.all([
+  const [visibleTournaments, activeTournament, ranking] = await Promise.all([
     getAllVisibleTournaments(undefined, true),
     getActiveTournament(),
     getGlobalRanking(5),
   ]);
+
+  const currentYear = new Date().getFullYear();
+  const years = getSeasonYears(visibleTournaments.map((tItem) => tItem.start_date), currentYear);
+  const year = years.find((option) => String(option) === selectedYear) ?? currentYear;
+  const allTournaments = visibleTournaments.filter((tItem) => new Date(tItem.start_date).getFullYear() === year);
 
   const activeStatuses = ['active', 'published', 'OPEN', 'LOCKED', 'IN_PROGRESS'];
   const upcomingStatuses = ['upcoming', 'UPCOMING', 'STANDBY'];
@@ -126,7 +133,7 @@ export default async function TournamentsPage({ searchParams }: PageProps) {
       <main className="container mx-auto px-4 md:px-12 lg:px-32 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           <div className="lg:col-span-2 space-y-8">
-            <TournamentFilters defaultStatus={defaultStatus} statusCounts={statusCounts} />
+            <TournamentFilters defaultStatus={defaultStatus} statusCounts={statusCounts} years={years} defaultYear={currentYear} />
             {showNoActiveInfo ? (
               <Card className="border border-emerald-100 bg-white shadow-md rounded-[2rem]">
                 <CardContent className="p-8 md:p-10">
@@ -143,7 +150,7 @@ export default async function TournamentsPage({ searchParams }: PageProps) {
                       </p>
                     </div>
                     <Button asChild className="rounded-2xl bg-emerald-600 font-black hover:bg-emerald-500">
-                      <Link href="/torneios?status=upcoming">{t('viewUpcoming')}</Link>
+                      <Link href={{ pathname: '/torneios', query: { status: 'upcoming', year } }}>{t('viewUpcoming')}</Link>
                     </Button>
                   </div>
                 </CardContent>
