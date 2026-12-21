@@ -417,7 +417,16 @@
     "validityTitle": "Validade dos Pontos",
     "validity1": "Toda pontuação conquistada em um torneio terá validade de 52 semanas a partir da data da competição.",
     "validity2": "Após este período, os pontos referentes ao torneio serão automaticamente zerados e deixarão de contar para o ranking.",
-    "validity3": "O sistema atualizará continuamente o ranking, sempre considerando as 22 maiores pontuações válidas dentro do período vigente."
+    "validity3": "O sistema atualizará continuamente o ranking, sempre considerando as 22 maiores pontuações válidas dentro do período vigente.",
+    "badgeTitle": "Selos de títulos no ranking",
+    "badgeIntro": "Após o encerramento do torneio, os participantes mais bem colocados no ranking daquele torneio recebem um selo ao lado do nome. A quantidade de selos depende do número de inscritos elegíveis.",
+    "badgeGrandSlam": "Grand Slams – chave de 128",
+    "badgeMasters96": "Masters 1000 – regra geral de 96",
+    "badgeMasters56": "Masters 1000 – Monte Carlo e Paris",
+    "badgeAtp500": "ATP 500 – chave de 32 ou 48 em Washington",
+    "badgeRange": "De {min, number} a {max, number} inscritos: {count, plural, one {# selo} other {# selos}}.",
+    "badgeStep": "A partir de {step, number} inscritos, cada grupo completo de {step, number} acrescenta um selo.",
+    "badgeNote": "Contam os participantes não administradores, não excluídos e com palpite na final. Em caso de empate na última posição premiada, todos os empatados recebem o selo. Ao passar o mouse ou tocar no selo, você pode ver o torneio."
   },
   "profile": {
     "title": "Meu Perfil",
