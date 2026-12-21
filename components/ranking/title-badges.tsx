@@ -16,11 +16,31 @@ const GRAND_SLAM_ART: Record<string, string | null> = {
   US_OPEN: '/images/titles/us-open.jpg',
 };
 
+// Compensam as margens dos arquivos para manter os selos com o mesmo tamanho visual.
+const GRAND_SLAM_ART_SCALE: Record<string, string> = {
+  WIMBLEDON: 'scale-[1.28]',
+  ROLAND_GARROS: 'scale-[1.22]',
+};
+
+const TENNIS_BALL_ART = {
+  MASTERS_1000: '/images/titles/masters-1000-ball.png',
+  ATP_500: '/images/titles/atp-500-ball.png',
+} as const;
+
 /**
  * Logos por torneio (código do tournament_concepts), mostrados no tooltip/painel da bolinha.
- * O selo ao lado do nome continua sendo a bolinha da categoria. Torneio sem logo mostra só o nome.
+ * O selo ao lado do nome continua sendo a bolinha da categoria.
  */
 const TOURNAMENT_LOGO: Record<string, string> = {
+  INDIAN_WELLS: '/images/titles/masters1000/indian-wells.png',
+  MIAMI_OPEN: '/images/titles/masters1000/miami.png',
+  MONTE_CARLO: '/images/titles/masters1000/monte-carlo.png',
+  MADRID_OPEN: '/images/titles/masters1000/madrid.png',
+  ROME_MASTERS: '/images/titles/masters1000/rome.png',
+  CANADA_MASTERS: '/images/titles/masters1000/canada.png',
+  CINCINNATI_MASTERS: '/images/titles/masters1000/cincinnati.png',
+  SHANGHAI_MASTERS: '/images/titles/masters1000/shanghai.png',
+  PARIS_MASTERS: '/images/titles/masters1000/paris.png',
   ROTTERDAM: '/images/titles/atp500/rotterdam.jpg',
   DALLAS: '/images/titles/atp500/dallas.jpg',
   DOHA: '/images/titles/atp500/doha.jpg',
@@ -32,24 +52,43 @@ const TOURNAMENT_LOGO: Record<string, string> = {
   HAMBURG: '/images/titles/atp500/hamburg.jpg',
   HALLE: '/images/titles/atp500/halle.jpg',
   QUEENS_CLUB: '/images/titles/atp500/queens-club.jpg',
-  WASHINGTON: '/images/titles/atp500/washington.jpg',
+  WASHINGTON: '/images/titles/atp500/washington.png',
   TOKYO: '/images/titles/atp500/tokyo.jpg',
   BEIJING: '/images/titles/atp500/beijing.jpg',
   VIENNA: '/images/titles/atp500/vienna.jpg',
   BASEL: '/images/titles/atp500/basel.jpg',
 };
 
+function GrandSlamArt({ titleKey, className }: { titleKey: string; className: string }) {
+  const src = GRAND_SLAM_ART[titleKey];
+  if (!src) return null;
+  return (
+    <span aria-hidden="true" className={cn('inline-block shrink-0 overflow-hidden rounded-full', className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" loading="lazy" className={cn('h-full w-full object-cover', GRAND_SLAM_ART_SCALE[titleKey])} />
+    </span>
+  );
+}
+
 function TournamentLogo({ title }: { title: UserTitle }) {
   const src = title.category !== 'GRAND_SLAM' && title.concept_code ? TOURNAMENT_LOGO[title.concept_code] : null;
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" aria-hidden="true" className="h-16 w-auto max-w-[7rem] shrink-0 rounded-md bg-white object-contain" />;
+  return <img src={src} alt="" aria-hidden="true" className="h-auto w-auto max-h-20 max-w-32 shrink-0 rounded-xl object-contain" />;
 }
 
 /** Conteúdo do tooltip e do painel: logo (se houver) + nome do torneio. */
 function TitleDetail({ title, text }: { title: UserTitle; text: string }) {
+  if (title.category === 'GRAND_SLAM') {
+    return (
+      <span className="flex max-w-[15rem] flex-col items-center gap-2 text-center">
+        <GrandSlamArt titleKey={title.title_key} className="h-28 w-28" />
+        <span>{text}</span>
+      </span>
+    );
+  }
   return (
-    <span className="flex max-w-[15rem] items-center gap-3">
+    <span className="flex max-w-[15rem] flex-col items-center gap-2 text-center">
       <TournamentLogo title={title} />
       <span>{text}</span>
     </span>
@@ -76,32 +115,15 @@ function useTitleLabel() {
   };
 }
 
-function TennisBall({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={className}>
-      <circle cx="10" cy="10" r="9" fill="currentColor" />
-      <path d="M3.2 4.3c3 2.1 3 9.3 0 11.4M16.8 4.3c-3 2.1-3 9.3 0 11.4" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function TitleMark({ title, size = 'sm' }: { title: UserTitle; size?: 'sm' | 'md' }) {
   const t = useTranslations('titles');
   const box = cn('shrink-0', size === 'md' ? 'h-8 min-w-8 text-[11px]' : 'h-5 min-w-5 text-[9px]');
+  const imageSize = size === 'md' ? 'h-8 w-8' : 'h-6 w-6';
 
   if (title.category === 'GRAND_SLAM') {
     const art = GRAND_SLAM_ART[title.title_key];
     if (art) {
-      // eslint-disable-next-line @next/next/no-img-element
-      return (
-        <img
-          src={art}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className={cn('shrink-0 rounded-sm bg-white object-contain', size === 'md' ? 'h-8 w-8' : 'h-6 w-6')}
-        />
-      );
+      return <GrandSlamArt titleKey={title.title_key} className={imageSize} />;
     }
     return (
       <span
@@ -118,12 +140,14 @@ function TitleMark({ title, size = 'sm' }: { title: UserTitle; size?: 'sm' | 'md
   }
 
   return (
-    <TennisBall
-      className={cn(
-        'shrink-0',
-        size === 'md' ? 'h-8 w-8' : 'h-5 w-5',
-        title.category === 'MASTERS_1000' ? 'text-yellow-400' : 'text-orange-500',
-      )}
+    // O fundo claro se mistura à superfície sem encobrir os detalhes da bola.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={TENNIS_BALL_ART[title.category === 'MASTERS_1000' ? 'MASTERS_1000' : 'ATP_500']}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      className={cn('shrink-0 object-contain mix-blend-multiply', imageSize)}
     />
   );
 }

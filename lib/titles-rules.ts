@@ -1,7 +1,7 @@
 // Regras puras dos títulos nos rankings (sem acesso a banco), para poder simular e testar.
 
 export type TitleCategory = 'GRAND_SLAM' | 'MASTERS_1000' | 'ATP_500';
-export type TitleDrawKind = 'GS_128' | 'M1000_96' | 'M1000_56' | 'ATP500_32';
+export type TitleDrawKind = 'GS_128' | 'M1000_96' | 'M1000_56' | 'ATP500_32' | 'ATP500_48';
 
 /** 1 selo a cada N inscritos elegíveis (regra confirmada: incremento informado). */
 export const TITLE_STEP: Record<TitleDrawKind, number> = {
@@ -9,6 +9,7 @@ export const TITLE_STEP: Record<TitleDrawKind, number> = {
   M1000_96: 18,
   M1000_56: 16,
   ATP500_32: 15,
+  ATP500_48: 15,
 };
 
 export const GRAND_SLAM_CODES = ['AUSTRALIAN_OPEN', 'ROLAND_GARROS', 'WIMBLEDON', 'US_OPEN'] as const;
@@ -44,7 +45,7 @@ export function isFinalResultClosed(t: Pick<TitleTournamentInfo, 'status' | 'cha
 /**
  * Tipo de chave para a premiação. Retorna null quando o torneio não é elegível:
  * categoria fora da regra, torneio sem conceito (cadastro manual não reconhecido)
- * ou ATP 500 com chave diferente de 32 (Barcelona/Washington, chave de 48).
+ * ou ATP 500 com chave fora das regras previstas.
  */
 export function resolveTitleDrawKind(
   t: Pick<TitleTournamentInfo, 'category' | 'concept_code' | 'concept_draw_size'>,
@@ -60,7 +61,9 @@ export function resolveTitleDrawKind(
     return null;
   }
   if (t.category === 'ATP_500') {
-    return Number(t.concept_draw_size) === 32 ? 'ATP500_32' : null;
+    if (Number(t.concept_draw_size) === 32) return 'ATP500_32';
+    if (code === 'WASHINGTON' && Number(t.concept_draw_size) === 48) return 'ATP500_48';
+    return null;
   }
   return null;
 }
@@ -74,12 +77,12 @@ export function computeTitleSlots(kind: TitleDrawKind, eligibleCount: number): n
 /** Chave do selo: o código de cada Grand Slam (selo próprio) ou a categoria. */
 export function titleKeyFor(kind: TitleDrawKind, conceptCode: string | null): string {
   if (kind === 'GS_128') return conceptCode as string;
-  return kind === 'ATP500_32' ? 'ATP_500' : 'MASTERS_1000';
+  return kind === 'ATP500_32' || kind === 'ATP500_48' ? 'ATP_500' : 'MASTERS_1000';
 }
 
 export function titleCategoryFor(kind: TitleDrawKind): TitleCategory {
   if (kind === 'GS_128') return 'GRAND_SLAM';
-  return kind === 'ATP500_32' ? 'ATP_500' : 'MASTERS_1000';
+  return kind === 'ATP500_32' || kind === 'ATP500_48' ? 'ATP_500' : 'MASTERS_1000';
 }
 
 export interface TitleRankingRow {
