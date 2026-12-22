@@ -22,6 +22,7 @@ const LABEL: Record<TitleDrawKind, string> = {
   M1000_96: 'Masters 1000 (96)',
   M1000_56: 'Masters 1000 (56)',
   ATP500_32: 'ATP 500 (32)',
+  ATP500_48: 'ATP 500 (Washington, 48)',
 };
 console.log('Faixas (inscritos elegíveis → colocações premiadas)');
 for (const kind of Object.keys(TITLE_STEP) as TitleDrawKind[]) {
@@ -50,6 +51,7 @@ ok(kindOf('MASTERS_1000', 'PARIS_MASTERS', 56) === 'M1000_56', 'Paris 56');
 ok(kindOf('MASTERS_1000', 'CANADA_MASTERS', 56) === 'M1000_96', 'Canadá 96 (ignora draw_size antigo do seed)');
 ok(kindOf('MASTERS_1000', 'INDIAN_WELLS', 96) === 'M1000_96', 'Indian Wells 96');
 ok(kindOf('ATP_500', 'ROTTERDAM', 32) === 'ATP500_32', 'Rotterdam 32');
+ok(kindOf('ATP_500', 'WASHINGTON', 48) === 'ATP500_48', 'Washington 48');
 ok(kindOf('ATP_500', 'BARCELONA', 48) === null, 'Barcelona 48 fica de fora');
 ok(kindOf('ATP_250', 'ANY', 32) === null, 'ATP 250 fora');
 ok(kindOf('MASTERS_1000', null) === null, 'sem conceito fica de fora');

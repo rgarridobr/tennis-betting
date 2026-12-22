@@ -417,7 +417,16 @@
     "validityTitle": "Point validity",
     "validity1": "Every score earned in a tournament is valid for 52 weeks from the date of the competition.",
     "validity2": "After this period, the points for that tournament are automatically reset to zero and no longer count toward the ranking.",
-    "validity3": "The system will continuously update the ranking, always considering the 22 highest valid scores within the current period."
+    "validity3": "The system will continuously update the ranking, always considering the 22 highest valid scores within the current period.",
+    "badgeTitle": "Title badges in the ranking",
+    "badgeIntro": "After a tournament is finalized, the highest-placed participants in its ranking receive a badge next to their names. The number of badges depends on the number of eligible entrants.",
+    "badgeGrandSlam": "Grand Slams – 128-player draw",
+    "badgeMasters96": "Masters 1000 – standard 96-player rule",
+    "badgeMasters56": "Masters 1000 – Monte Carlo and Paris",
+    "badgeAtp500": "ATP 500 – 32-player draw or 48 in Washington",
+    "badgeRange": "{min, number} to {max, number} entrants: {count, plural, one {# badge} other {# badges}}.",
+    "badgeStep": "Starting at {step, number} entrants, each complete group of {step, number} adds one badge.",
+    "badgeNote": "Eligible entrants are non-admin, non-deleted participants with a final-round prediction. If participants tie for the last awarded position, all of them receive a badge. Hover over or tap a badge to see the tournament."
   },
   "profile": {
     "title": "My profile",

@@ -4,6 +4,7 @@ import { PageHero } from '@/components/shared/page-hero';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { POINTS_VARIANTS, getActiveTournament } from '@/lib/data';
 import { getRoundName } from '@/lib/utils';
+import { TITLE_STEP, type TitleDrawKind } from '@/lib/titles-rules';
 import { Trophy, Clock, Edit3, Target, AlertTriangle, Users, Award, CircleHelp } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import React from 'react';
@@ -20,6 +21,12 @@ export default async function RulesPage() {
   const [activeTournament] = await Promise.all([getActiveTournament()]);
 
   const categories = POINTS_VARIANTS;
+  const badgeRules: { kind: TitleDrawKind; label: string }[] = [
+    { kind: 'GS_128', label: t('badgeGrandSlam') },
+    { kind: 'M1000_96', label: t('badgeMasters96') },
+    { kind: 'M1000_56', label: t('badgeMasters56') },
+    { kind: 'ATP500_32', label: t('badgeAtp500') },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -179,6 +186,33 @@ export default async function RulesPage() {
               <li>{t('validity3')}</li>
             </ul>
           </div>
+        </section>
+
+        <section className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 shadow-sm space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5 text-amber-700" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">{t('badgeTitle')}</h2>
+          </div>
+          <p className="text-slate-600">{t('badgeIntro')}</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {badgeRules.map(({ kind, label }) => {
+              const step = TITLE_STEP[kind];
+              return (
+                <div key={kind} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <h3 className="font-bold text-slate-900 mb-3">{label}</h3>
+                  <ul className="space-y-2 text-sm text-slate-700">
+                    {[1, 2, 3].map((count) => (
+                      <li key={count}>{t('badgeRange', { min: count * step, max: (count + 1) * step - 1, count })}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-sm text-slate-600">{t('badgeStep', { step })}</p>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-sm text-slate-600">{t('badgeNote')}</p>
         </section>
 
         {/* Scoring Table */}
