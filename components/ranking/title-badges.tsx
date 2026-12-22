@@ -70,27 +70,47 @@ function GrandSlamArt({ titleKey, className }: { titleKey: string; className: st
   );
 }
 
-function TournamentLogo({ title }: { title: UserTitle }) {
+function TournamentLogo({ title, compact = false }: { title: UserTitle; compact?: boolean }) {
   const src = title.category !== 'GRAND_SLAM' && title.concept_code ? TOURNAMENT_LOGO[title.concept_code] : null;
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" aria-hidden="true" className="h-auto w-auto max-h-20 max-w-32 shrink-0 rounded-xl object-contain" />;
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      className={cn(
+        'h-auto w-auto shrink-0 rounded-xl object-contain',
+        compact ? 'max-h-14 max-w-20' : 'max-h-20 max-w-32',
+      )}
+    />
+  );
 }
 
-/** Conteúdo do tooltip e do painel: logo (se houver) + nome do torneio. */
-function TitleDetail({ title, text }: { title: UserTitle; text: string }) {
+function hasTitleArtwork(title: UserTitle) {
+  return title.category === 'GRAND_SLAM'
+    ? Boolean(GRAND_SLAM_ART[title.title_key])
+    : Boolean(title.concept_code && TOURNAMENT_LOGO[title.concept_code]);
+}
+
+function TitleArtwork({ title, compact = false }: { title: UserTitle; compact?: boolean }) {
   if (title.category === 'GRAND_SLAM') {
-    return (
-      <span className="flex max-w-[15rem] flex-col items-center gap-2 text-center">
-        <GrandSlamArt titleKey={title.title_key} className="h-28 w-28" />
-        <span>{text}</span>
-      </span>
-    );
+    return <GrandSlamArt titleKey={title.title_key} className={compact ? 'h-14 w-14' : 'h-28 w-28'} />;
+  }
+  return <TournamentLogo title={title} compact={compact} />;
+}
+
+/** O nome acessível identifica o torneio; a imagem e o ano aparecem no painel. */
+function TitleDetail({ title, text }: { title: UserTitle; text: string }) {
+  if (!hasTitleArtwork(title)) {
+    return <span>{text}</span>;
   }
   return (
     <span className="flex max-w-[15rem] flex-col items-center gap-2 text-center">
-      <TournamentLogo title={title} />
-      <span>{text}</span>
+      <TitleArtwork title={title} />
+      <span className="sr-only">{title.tournament_name}</span>
+      <span>{title.tournament_year ?? title.tournament_name}</span>
     </span>
   );
 }
@@ -268,12 +288,21 @@ export function TitleList({ titles }: { titles: UserTitle[] }) {
     <ul className="space-y-2">
       {titles.map((title) => {
         const l = label(title);
+        const hasArtwork = hasTitleArtwork(title);
         return (
           <li key={title.tournament_id} className="flex items-center gap-3">
-            <TitleMark title={title} size="md" />
-            <span className="min-w-0 text-sm">
-              <span className="block truncate font-bold text-slate-900">{l.name}</span>
-              <span className="block text-xs text-slate-500">{l.full}</span>
+            <span className="flex h-14 w-20 shrink-0 items-center justify-center">
+              {hasArtwork ? <TitleArtwork title={title} compact /> : <TitleMark title={title} size="md" />}
+            </span>
+            <span className="min-w-0 text-sm font-bold text-slate-900">
+              {hasArtwork && title.tournament_year != null ? (
+                <>
+                  <span className="sr-only">{l.full}</span>
+                  <span aria-hidden="true">{title.tournament_year}</span>
+                </>
+              ) : (
+                <span>{l.name}</span>
+              )}
             </span>
           </li>
         );
@@ -283,14 +312,14 @@ export function TitleList({ titles }: { titles: UserTitle[] }) {
 }
 
 /**
- * Selos ao lado do nome no ranking. Mostra 1 selo no celular e 3 a partir de sm;
+ * Selos ao lado do nome no ranking. Mostra 2 selos no celular e 3 a partir de sm;
  * o restante fica num botão "+N" que abre a lista completa.
  */
 export function TitleBadges({ titles, className }: { titles: UserTitle[]; className?: string }) {
   const t = useTranslations('titles');
   if (!titles || titles.length === 0) return null;
 
-  const MOBILE = 1;
+  const MOBILE = 2;
   const DESKTOP = 3;
 
   const overflowButton = (hidden: number, visibility: string) =>
