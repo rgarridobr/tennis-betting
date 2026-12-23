@@ -12,4 +12,4 @@ Fontes dos arquivos, recortados e redimensionados para exibição no painel
 - [Canadá](https://assets.nationalbankopen.com/production/Logos/NBO-Light.png)
 - [Cincinnati, documento do torneio](https://cincinnatiopen.com/wp-content/uploads/2026/10/2027-Marketing-Intern-Job-Description.pdf)
 - [Shanghai](https://en.rolexshanghaimasters.com/-/media/sites/tournaments/shanghai/logos/rsm_logo_2025.png)
-- [Paris](https://images.prismic.io/rpm-site/Bnrv6o4mzya-ymYn_ROLEX_PARIS_MASTERS_EVENT_LOGO4OANS_1C_DARK_BG.png?auto=format,compress&w=500)
+- Paris, imagem fornecida pelo usuário em `paris-rolex.png`.
