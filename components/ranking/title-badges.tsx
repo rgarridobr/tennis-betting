@@ -12,13 +12,13 @@ import type { UserTitle } from '@/lib/titles';
 const GRAND_SLAM_ART: Record<string, string | null> = {
   AUSTRALIAN_OPEN: '/images/titles/australian-open.jpg',
   ROLAND_GARROS: '/images/titles/roland-garros.jpg',
-  WIMBLEDON: '/images/titles/wimbledon.jpg',
+  // Emblema vetorial da loja oficial de Wimbledon, recortado do logotipo da loja.
+  WIMBLEDON: '/images/titles/wimbledon.svg',
   US_OPEN: '/images/titles/us-open.jpg',
 };
 
 // Compensam as margens dos arquivos para manter os selos com o mesmo tamanho visual.
 const GRAND_SLAM_ART_SCALE: Record<string, string> = {
-  WIMBLEDON: 'scale-[1.28]',
   ROLAND_GARROS: 'scale-[1.22]',
 };
 
@@ -40,7 +40,7 @@ const TOURNAMENT_LOGO: Record<string, string> = {
   CANADA_MASTERS: '/images/titles/masters1000/canada.png',
   CINCINNATI_MASTERS: '/images/titles/masters1000/cincinnati.png',
   SHANGHAI_MASTERS: '/images/titles/masters1000/shanghai.png',
-  PARIS_MASTERS: '/images/titles/masters1000/paris.png',
+  PARIS_MASTERS: '/images/titles/masters1000/paris-rolex.png',
   ROTTERDAM: '/images/titles/atp500/rotterdam.jpg',
   DALLAS: '/images/titles/atp500/dallas.jpg',
   DOHA: '/images/titles/atp500/doha.jpg',
@@ -138,12 +138,12 @@ function useTitleLabel() {
 function TitleMark({ title, size = 'sm' }: { title: UserTitle; size?: 'sm' | 'md' }) {
   const t = useTranslations('titles');
   const box = cn('shrink-0', size === 'md' ? 'h-8 min-w-8 text-[11px]' : 'h-5 min-w-5 text-[9px]');
-  const imageSize = size === 'md' ? 'h-8 w-8' : 'h-6 w-6';
+  const imageSize = 'h-8 w-8';
 
   if (title.category === 'GRAND_SLAM') {
     const art = GRAND_SLAM_ART[title.title_key];
     if (art) {
-      return <GrandSlamArt titleKey={title.title_key} className={imageSize} />;
+      return <GrandSlamArt titleKey={title.title_key} className="h-8 w-8" />;
     }
     return (
       <span
